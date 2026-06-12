@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>胶友费 · 数据清洗报告</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif;
+  background:linear-gradient(160deg,#f0f5ff 0%,#f8fafc 100%);
+  color:#1e293b;line-height:1.8;min-height:100vh;
+}
+.page{max-width:960px;margin:0 auto;padding:40px 24px 80px}
+
+/* ---------- Headings ---------- */
+h1{font-size:2rem;font-weight:800;color:#1e3a5f;letter-spacing:-.5px;margin-bottom:6px}
+h1 span{color:#1a56db}
+.subtitle{font-size:1rem;color:#64748b;margin-bottom:32px;padding-bottom:16px;border-bottom:2px solid #e2e8f0}
+h2{
+  font-size:1.3rem;font-weight:700;color:#1e3a5f;margin-top:40px;margin-bottom:16px;
+  padding-left:14px;border-left:4px solid #1a56db;line-height:1.4;
+}
+h3{font-size:1.05rem;font-weight:600;color:#334155;margin-top:24px;margin-bottom:10px}
+p{font-size:.95rem;color:#475569;margin-bottom:12px;line-height:1.9}
+
+/* ---------- Cards ---------- */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.stat-card{
+  background:#fff;border-radius:12px;padding:18px 16px;
+  box-shadow:0 1px 4px rgba(0,0,0,.04);border:1px solid #f1f5f9;
+  text-align:center;transition:.15s;
+}
+.stat-card:hover{box-shadow:0 4px 12px rgba(26,86,219,.1);transform:translateY(-1px)}
+.stat-card .num{font-family:'Consolas',monospace;font-size:1.6rem;font-weight:700;color:#0f172a}
+.stat-card .lbl{font-size:.78rem;color:#64748b;margin-top:2px;letter-spacing:.3px}
+.stat-card.accent{background:linear-gradient(135deg,#1a56db,#1e3a5f);border:none}
+.stat-card.accent .num,.stat-card.accent .lbl{color:#fff}
+
+/* ---------- Info boxes ---------- */
+.info-box{
+  background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;
+  padding:16px 20px;margin-bottom:16px;
+}
+.info-box .title{font-weight:700;color:#1e40af;font-size:.9rem;margin-bottom:4px}
+.info-box p{font-size:.88rem;color:#475569;margin-bottom:0}
+
+.warn-box{
+  background:#fef3c7;border:1px solid #fde68a;border-radius:10px;
+  padding:16px 20px;margin-bottom:16px;
+}
+.warn-box .title{font-weight:700;color:#92400e;font-size:.9rem;margin-bottom:4px}
+.warn-box p{font-size:.88rem;color:#78350f;margin-bottom:0}
+
+.success-box{
+  background:#d1fae5;border:1px solid #a7f3d0;border-radius:10px;
+  padding:16px 20px;margin-bottom:16px;
+}
+.success-box .title{font-weight:700;color:#065f46;font-size:.9rem;margin-bottom:4px}
+.success-box p{font-size:.88rem;color:#064e3b;margin-bottom:0}
+
+/* ---------- Lists ---------- */
+ul,ol{padding-left:22px;margin-bottom:12px}
+li{font-size:.92rem;color:#475569;margin-bottom:6px;line-height:1.7}
+li strong{color:#1e293b}
+
+/* ---------- Tables ---------- */
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+thead th{
+  background:#f1f5f9;color:#1e3a5f;font-weight:600;font-size:.78rem;
+  padding:10px 12px;text-align:center;letter-spacing:.3px;
+  border-bottom:2px solid #cbd5e1;white-space:nowrap;
+}
+tbody td{padding:8px 12px;border-bottom:1px solid #f1f5f9;text-align:center}
+tbody tr:hover td{background:#f8fafc}
+tr.total td{background:#1a56db;color:#fff;font-weight:600;font-size:.9rem}
+.mono{font-family:'Consolas',monospace;text-align:right}
+.tl{text-align:left}
+
+/* ---------- Blockquote ---------- */
+blockquote{
+  background:#f8fafc;border-left:4px solid #1a56db;
+  padding:14px 18px;margin:16px 0;border-radius:0 8px 8px 0;
+}
+blockquote p{font-size:.9rem;color:#64748b;margin:0;font-style:italic}
+
+/* ---------- Tags ---------- */
+.tag{display:inline-block;padding:1px 8px;border-radius:8px;font-size:.75rem;font-weight:600}
+.tag-built{background:#d1fae5;color:#065f46}
+.tag-unbuilt{background:#fef3c7;color:#92400e}
+.tag-ship{background:#ede9fe;color:#5b21b6}
+
+/* ---------- Bar for progress ---------- */
+.bar-wrap{display:flex;gap:3px;height:8px;border-radius:4px;overflow:hidden;background:#e2e8f0;margin:6px 0}
+.bar-fill{height:100%;border-radius:4px;transition:width .4s}
+
+/* ---------- Two-col layout ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+
+/* ---------- Responsive ---------- */
+@media(max-width:640px){
+  .page{padding:20px 14px}
+  h1{font-size:1.5rem}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .cols{grid-template-columns:1fr}
+  .stat-card .num{font-size:1.3rem}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>🧩 胶友费 · <span>数据清洗报告</span></h1>
+<div class="subtitle">模型收藏支出分析 | 拼装进度汇总 | 2025年4月更新</div>
+
+<!-- ===== 1. 概要 ===== -->
+<h2>一、数据概要</h2>
+<p>
+  本报告基于 <strong>胶友费20260602.xlsx</strong> 进行数据清洗与分析。原始文件包含 <strong>131 条</strong> 模型购买记录，
+  涵盖 <strong>7 个品类</strong>，总支出 <strong>¥11,619.15</strong>。以下是清洗后的数据全景。
+</p>
+
+<div class="stats-row">
+  <div class="stat-card accent"><div class="num">131</div><div class="lbl">记录总数</div></div>
+  <div class="stat-card"><div class="num">¥11,619</div><div class="lbl">总支出</div></div>
+  <div class="stat-card"><div class="num">64.9%</div><div class="lbl">拼装率</div></div>
+  <div class="stat-card"><div class="num">7</div><div class="lbl">品类数</div></div>
+</div>
+
+<!-- ===== 2. 清洗内容 ===== -->
+<h2>二、清洗内容</h2>
+
+<div class="warn-box">
+  <div class="title">⚠️ 修复项 1：价格格式错误</div>
+  <p>
+    <strong>Row 105</strong> — 加勒比 RG海盗X1 的发售价为字符串 <code>"29，4"</code>（中文逗号代替小数点），
+    导致原始 Excel 汇总公式漏算此值。已修正为 <strong>29.40 元</strong>，总金额因此增加 29.40 元。
+  </p>
+</div>
+
+<div class="warn-box">
+  <div class="title">⚠️ 修复项 2：品牌名不统一</div>
+  <p>
+    <strong>星峰社</strong> 与 <strong>星锋社</strong> 为同一品牌的不同写法（Row 82-84），已统一为 <strong>星锋社</strong>。
+  </p>
+</div>
+
+<div class="info-box">
+  <div class="title">✅ 保留说明</div>
+  <p>
+    复购记录（相同物品不同时间不同价格）全部保留，不做强制去重。例如：<strong>和模线孤影单体</strong> 74.05 元和 37 元为两次购买；
+    <strong>美佳龙水口钳龙影</strong> 23.39 元和 18.40 元亦为两次购买。
+  </p>
+</div>
+
+<!-- ===== 3. 品类汇总 ===== -->
+<h2>三、品类支出汇总</h2>
+
+<div class="table-wrap">
+<table>
+<thead><tr>
+  <th>品类</th><th style="text-align:right">总金额</th><th>件数</th><th><span class="tag tag-built">已拼</span></th><th><span class="tag tag-unbuilt">未拼</span></th><th>拼装率</th><th style="text-align:right">均价</th><th>进度</th>
+</tr></thead>
+<tbody id="catTable"></tbody>
+</table>
+</div>
+
+<div class="cols">
+  <div class="info-box">
+    <div class="title">📊 最大品类</div>
+    <p><strong>拼装模型</strong> 45 件 6,450.95 元，占总支出 55.5%，是花费最多的品类。拼装率 60%，尚有 18 件未拼。</p>
+  </div>
+  <div class="info-box">
+    <div class="title">📊 均价最高</div>
+    <p><strong>机娘</strong> 均价 172.42 元/件，远高于整体均价 88.70 元。KO 高达模型均价最低仅 57.07 元，性价比突出。</p>
+  </div>
+</div>
+
+<!-- ===== 4. 品牌排行 ===== -->
+<h2>四、品牌花费排行 Top 5</h2>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>排名</th><th>品牌</th><th style="text-align:right">总花费</th><th>件数</th><th>占比</th></tr></thead>
+<tbody id="brandTable"></tbody>
+</table>
+</div>
+
+<blockquote>
+  <p>前三品牌 <strong>摩动核</strong>、<strong>将魂姬</strong>、<strong>大班</strong> 合计花费 ¥3,470.36，占总支出的 29.9%。摩动核以 9 件模型独占鳌头，印证了一句话——摩动核，胶佬的钱包收割机。</p>
+</blockquote>
+
+<!-- ===== 5. 拼装状态 ===== -->
+<h2>五、拼装进度分析</h2>
+
+<div class="stats-row" style="grid-template-columns:repeat(4,1fr)">
+  <div class="stat-card" style="border-left:4px solid #10b981"><div class="num">63</div><div class="lbl"><span class="tag tag-built">已拼装</span></div></div>
+  <div class="stat-card" style="border-left:4px solid #f59e0b"><div class="num">34</div><div class="lbl"><span class="tag tag-unbuilt">未拼装</span></div></div>
+  <div class="stat-card" style="border-left:4px solid #8b5cf6"><div class="num">1</div><div class="lbl"><span class="tag tag-ship">未发货</span></div></div>
+  <div class="stat-card" style="border-left:4px solid #94a3b8"><div class="num">33</div><div class="lbl">无状态（配件/工具）</div></div>
+</div>
+
+<p>
+  有拼装状态的 97 件模型中，<strong>63 件已完成</strong>，拼装率 <strong>64.9%</strong>。
+  还有 <strong>34 件未拼</strong> 的模型在堆积中——其中大班独占 6 件（PGU元祖 282.69 元、卡版沙扎比 150.30 元等），
+  是全品牌中未拼件数最多的。将魂姬也有 4 件未拼（懒惰、黑暴食、嫉妒、幽银卡米拉），总价值超 900 元。
+</p>
+
+<div class="success-box">
+  <div class="title">💡 拼装建议</div>
+  <p>
+    目前未拼模型中，<strong>大班 PGU 元祖（¥282.69）</strong> 和 <strong>将魂姬 懒惰（¥334.18）</strong> 是单件最贵的待拼模型。
+    建议优先拼装高价未拼模型，减少资金沉淀。
+  </p>
+</div>
+
+<!-- ===== 6. 明细表摘要 ===== -->
+<h2>六、各品类明细摘要</h2>
+
+<h3>拼装模型（45 件）</h3>
+<p>
+  品牌覆盖 <strong>摩动核</strong>（8 件，¥1,538.38）、<strong>和模线</strong>（5 件，¥611.71）、<strong>SNAA</strong>（6 件，¥416.76）、
+  <strong>铭匠传</strong>（3 件，¥436.08）等。单件最高为爱因塔天幕 ¥404.00，最低为零号计划狼王巨爪 ¥29.50。
+</p>
+
+<h3>机娘（15 件）</h3>
+<p>
+  以 <strong>将魂姬</strong>（5 件，¥980.49）为主力，其次是核诚治造（2 件，¥409.10）、御模道（2 件，¥326.34）。
+  单价最高为将魂姬懒惰 ¥334.18，最低为 MD 黑色阿尔茜 ¥64.00。
+</p>
+
+<h3>KO 高达模型（37 件）</h3>
+<p>
+  数量最多的品类。品牌以 <strong>长龙</strong>（8 件，¥544.00）和 <strong>大班</strong>（6 件，¥951.49）居首。
+  单价集中在 10-70 元区间，最贵为大班 MG 白雪姬 8827（¥198.20）。
+  其中 25 件已拼装、12 件未拼装，拼装率 67.6%。
+</p>
+
+<h3>配件 / 工具 / 展示（33 件）</h3>
+<p>
+  这三个品类无拼装状态区分，合计花费 <strong>¥360.16</strong>。
+  配件主要是摩动核机体的披风配件（疾风鹤系列），工具涵盖水口钳、胶水、切割垫板等，展示用品主要是货架和支架。
+</p>
+
+<!-- ===== 7. 汇总校验 ===== -->
+<h2>七、汇总校验</h2>
+
+<div class="success-box">
+  <div class="title">✅ 所有品类明细合计与原始汇总表完全一致</div>
+  <p>
+    拼装模型 ¥6,450.95 ✓｜积木玩具 ¥110.00 ✓｜机娘 ¥2,586.36 ✓｜KO 高达模型 ¥2,082.28 ✓（已修正 Row 105 遗漏的 ¥29.40）<br>
+    模型配件 ¥104.34 ✓｜模型工具 ¥120.96 ✓｜展示用品 ¥134.86 ✓<br>
+    <strong>最终总计：¥11,619.15</strong>
+  </p>
+</div>
+
+<!-- ===== Footer ===== -->
+<blockquote>
+  <p>数据来源：胶友费20260602.xlsx ｜ 清洗工具：Python + openpyxl ｜ 生成日期：2025年6月</p>
+</blockquote>
+
+</div>
+
+<script>
+// Data
+var D = {"cat_lines":[["拼装模型",6450.95,45,27,18,60.0,143.35],["积木玩具",110.0,1,1,0,100.0,110.0],["机娘",2586.36,15,10,4,71.4,172.42],["KO高达模型",2111.68,37,25,12,67.6,57.07],["模型配件",104.34,6,0,0,null,17.39],["模型工具",120.96,16,0,0,null,7.56],["展示用品",134.86,11,0,0,null,12.26]],"brand_top5":[{"name":"摩动核","total":1538.38,"count":9},{"name":"将魂姬","total":980.49,"count":5},{"name":"大班","total":951.49,"count":6},{"name":"和模线","total":858.23,"count":7},{"name":"长龙","total":544.0,"count":8}]};
+
+// Render
+function fmt(n) { return (typeof n === 'number' ? n.toFixed(2) : '0.00').replace(/\B(?=(\d{3})+(?!\d))/g, ',') }
+
+// Category table
+var catBody = document.getElementById('catTable');
+D.cat_lines.forEach(function(c) {
+  var bar = c[5] !== null
+    ? '<div class="bar-wrap"><div class="bar-fill" style="width:'+c[5]+'%;background:#10b981"></div><div class="bar-fill" style="width:'+(100-c[5])+'%;background:#f59e0b"></div></div><div style="font-size:.72rem;color:#94a3b8;margin-top:1px">'+c[5]+'% \u5df2\u62fc</div>'
+    : '<div style="font-size:.72rem;color:#94a3b8">\u2014</div>';
+  catBody.innerHTML += '<tr><td class="tl"><strong>'+c[0]+'</strong></td><td class="mono"><strong>\u00a5'+fmt(c[1])+'</strong></td><td>'+c[2]+'</td><td>'+c[3]+'</td><td>'+c[4]+'</td><td>'+(c[5]!==null?c[5]+'%':'-')+'</td><td class="mono">\u00a5'+fmt(c[6])+'</td><td>'+bar+'</td></tr>';
+});
+// Total row
+var gt=0,gc=0,gb=0,gu=0;
+D.cat_lines.forEach(function(c){gt+=c[1];gc+=c[2];gb+=c[3];gu+=c[4]});
+var gr = gb+gu>0 ? (gb/(gb+gu)*100).toFixed(1)+'%' : '-';
+catBody.innerHTML += '<tr class="total"><td class="tl"><strong>\ud83d\udccc \u603b\u8ba1</strong></td><td class="mono"><strong>\u00a5'+fmt(gt)+'</strong></td><td><strong>'+gc+'</strong></td><td><strong>'+gb+'</strong></td><td><strong>'+gu+'</strong></td><td><strong>'+gr+'</strong></td><td class="mono"><strong>\u00a5'+fmt(gt/gc)+'</strong></td><td>\u2014</td></tr>';
+
+// Brand table
+var brandBody = document.getElementById('brandTable');
+D.brand_top5.forEach(function(b, i) {
+  var pct = (b.total / gt * 100).toFixed(1);
+  brandBody.innerHTML += '<tr><td><strong>#'+(i+1)+'</strong></td><td class="tl"><strong>'+b.name+'</strong></td><td class="mono"><strong>\u00a5'+fmt(b.total)+'</strong></td><td>'+b.count+'</td><td>'+pct+'%</td></tr>';
+});
+</script>
+</body>
+</html>
